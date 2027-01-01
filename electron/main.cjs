@@ -1,7 +1,6 @@
 // Electron main process for the offline Windows build of FAVA Park Atlas.
 //
-// Architecture (see the plan this shipped from,
-// C:\Users\surface pro7\.claude\plans\humble-petting-gem.md, for the why):
+// Architecture:
 //   1. Start a real, embedded PostgreSQL cluster on loopback-only
 //      (embedded-postgres — bundles actual Windows PG binaries, no
 //      separate install needed).
@@ -34,7 +33,7 @@ const EmbeddedPostgres = require("embedded-postgres").default;
 const postgres = require("postgres");
 
 // app.getPath('userData') is keyed off app.getName(), which defaults to
-// package.json's `name` ("tanstack_start_ts", the internal project name) —
+// package.json's `name` ("parkfava", the internal project name) —
 // not `build.productName`. Left unset, every install's local database/
 // uploads/logs would sit in a folder named after the source repo instead of
 // the product, which is confusing for anyone poking around their own
@@ -172,7 +171,7 @@ async function importSeedContent(sql, snapshot) {
 }
 
 // No admin exists yet on a fresh local DB (real production credentials are
-// deliberately never bundled — see the plan). Poll for the first person to
+// deliberately never bundled with the desktop build). Poll for the first person to
 // sign up through the app's own /auth page and grant them the admin role
 // directly against the local DB, bypassing the app's normal
 // admin-promotes-you flow (there's no admin to do that promoting yet).

@@ -98,7 +98,7 @@ function isSameHost(url: string, request: Request): boolean {
 }
 
 // Server functions are same-origin RPC endpoints; refuse calls a browser
-// makes on behalf of another site (security-audit SEC-033). Modern browsers
+// makes on behalf of another site (docs/Security Report.md, SEC-033). Modern browsers
 // send Sec-Fetch-Site, which decides alone; Origin and then Referer are the
 // fallbacks. Requests carrying none of the three come from non-browser
 // clients (scripts, the test suites) which hold no victim's cookies, so they

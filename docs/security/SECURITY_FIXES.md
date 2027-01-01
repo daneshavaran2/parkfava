@@ -130,8 +130,8 @@ Every one of those tests was re-run on the final code of this round (see
 ## Verification of the fixes
 
 - Unit tests: 111 passed (2 against the test database).
-- All security suites on the dev server and the production build, for the
-  repository and the client export: all passed (numbers in
+- All security suites on the dev server and the production build: all
+  passed (numbers in
   [PENETRATION_TEST_RESULTS.md](PENETRATION_TEST_RESULTS.md#final-re-run)).
 - Type check: 7 errors, the same 7 as before the changes (unrelated UI
   component typings). Lint: no new errors in any changed file.

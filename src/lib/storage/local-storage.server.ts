@@ -131,9 +131,7 @@ async function resolveExistingPath(relPath: string): Promise<string | null> {
 }
 
 /** Whether a stored path resolves to bytes anywhere — used by the asset audit. */
-export async function locateStoredFile(
-  relPath: string,
-): Promise<"upload" | "seed" | "missing"> {
+export async function locateStoredFile(relPath: string): Promise<"upload" | "seed" | "missing"> {
   try {
     if ((await stat(resolveSafePath(relPath))).isFile()) return "upload";
   } catch {

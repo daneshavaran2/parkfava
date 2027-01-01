@@ -1,19 +1,16 @@
-// @ds-adherence-ignore -- omelette starter scaffold (raw elements/hex/px by design)
 /* BEGIN USAGE */
 /**
  * <image-slot> — user-fillable image placeholder.
  *
- * Drop this into a deck, mockup, or page wherever you want the user to
- * supply an image. You control the slot's shape and size; the user fills it
- * by dragging an image file onto it (or clicking to browse). The dropped
- * image persists across reloads via a .image-slots.state.json sidecar —
- * same read-via-fetch / write-via-window.omelette pattern as
- * design_canvas.jsx, so the filled slot shows on share links, downloaded
- * zips, and PPTX export. Outside the omelette runtime the slot is read-only.
+ * Drop this into a page wherever an image should appear. You control the
+ * slot's shape and size. When the page provides a storage hook
+ * (window.imageSlotStore.writeFile), the user can fill the slot by dragging
+ * an image file onto it (or clicking to browse), and the image persists
+ * across reloads via a .image-slots.state.json sidecar read with fetch().
+ * Without the hook the slot is read-only and shows its `src`.
  *
- * The host bridge only allows sidecar writes at the project root, so the
- * HTML that uses this component is assumed to live at the project root too
- * (same constraint as design_canvas.jsx).
+ * Sidecar paths are relative to the page, so a page that uses the storage
+ * hook is assumed to live at the site root.
  *
  * Attributes:
  *   id           Persistence key. REQUIRED for the drop to survive reload —
@@ -50,7 +47,7 @@
 
 (() => {
   const STATE_FILE = '.image-slots.state.json';
-  // 2× a ~600px slot in a 1920-wide deck — retina-sharp without making the
+  // 2× a ~600px slot on a 1920-wide screen — retina-sharp without making the
   // sidecar enormous. A 1200px WebP at q=0.85 is ~150-300KB.
   const MAX_DIM = 1200;
   // Raster formats only. SVG is excluded (can carry script; createImageBitmap
@@ -62,8 +59,8 @@
   // ── Shared sidecar store ────────────────────────────────────────────────
   // One fetch + immediate write-on-change for every <image-slot> on the
   // page. Reads via fetch() so viewing works anywhere the HTML and sidecar
-  // are served together; writes go through window.omelette.writeFile, which
-  // the host allowlists to *.state.json basenames only.
+  // are served together; writes go through window.imageSlotStore.writeFile,
+  // which should only accept *.state.json basenames.
   const subs = new Set();
   let slots = {};
   // ids explicitly cleared before the sidecar fetch resolved — otherwise
@@ -108,7 +105,7 @@
   let saveDirty = false;
   function save() {
     if (saving) { saveDirty = true; return; }
-    const w = window.omelette && window.omelette.writeFile;
+    const w = window.imageSlotStore && window.imageSlotStore.writeFile;
     if (!w) return;
     saving = true;
     Promise.resolve(w(STATE_FILE, JSON.stringify(slots)))
@@ -297,7 +294,7 @@
       // Pan + resize both originate on the spill layer. A handle pointerdown
       // drives an aspect-locked resize anchored at the opposite corner; any
       // other pointerdown on the spill pans. Offsets are frame-% so a
-      // reframed slot survives responsive resize / PPTX export.
+      // reframed slot survives responsive resize.
       this._spill.addEventListener('pointerdown', (e) => {
         if (e.button !== 0 || !this.hasAttribute('data-reframe')) return;
         e.preventDefault();
@@ -310,7 +307,7 @@
         if (corner) {
           // Resize about the OPPOSITE corner. Viewport-px throughout (rect
           // fw/fh, not clientWidth) so the math survives a transform:scale()
-          // ancestor — deck_stage renders slides scaled-to-fit.
+          // ancestor, such as a scaled-to-fit container.
           const iw = this._img.naturalWidth || 1, ih = this._img.naturalHeight || 1;
           const base = Math.max(fw / iw, fh / ih);
           const sx = corner.includes('e') ? 1 : -1;
@@ -593,14 +590,14 @@
       this._ring.style.display = mask ? 'none' : '';
 
       // Controls and reframe entry gate on this so share links stay read-only.
-      const editable = !!(window.omelette && window.omelette.writeFile);
+      const editable = !!(window.imageSlotStore && window.imageSlotStore.writeFile);
       this.toggleAttribute('data-editable', editable);
       this._sub.style.display = editable ? '' : 'none';
 
-      // Content. The sidecar is also writable by the agent's write_file
-      // tool, so its value isn't guaranteed canvas-originated — only accept
+      // Content. The sidecar is a plain file that other tools can write,
+      // so its value isn't guaranteed canvas-originated — only accept
       // data:image/ URLs from it. The `src` attribute is author-controlled
-      // (Claude wrote it into the HTML) so it passes through unchanged.
+      // (set in the page markup) so it passes through unchanged.
       let stored = this.id ? getSlot(this.id) : this._local;
       if (stored && stored.u && !/^data:image\//i.test(stored.u)) stored = null;
       const srcAttr = this.getAttribute('src') || '';

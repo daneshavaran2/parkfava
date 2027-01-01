@@ -15,12 +15,12 @@ function isLocalHost() {
 
 /**
  * Dev machines use a developer-supplied key (VITE_GOOGLE_MAPS_DEV_KEY) because the
- * Lovable-managed key is referrer-restricted to *.lovable.app / *.lovableproject.com.
+ * production key (VITE_GOOGLE_MAPS_BROWSER_KEY) is referrer-restricted to the production domain.
  */
 function resolveKey(): string | null {
   const devKey = import.meta.env.VITE_GOOGLE_MAPS_DEV_KEY as string | undefined;
   if (isLocalHost()) return devKey || null;
-  return (import.meta.env.VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_BROWSER_KEY as string | undefined) || devKey || null;
+  return (import.meta.env.VITE_GOOGLE_MAPS_BROWSER_KEY as string | undefined) || devKey || null;
 }
 
 function loadMapsApi(): Promise<void> {
@@ -30,7 +30,7 @@ function loadMapsApi(): Promise<void> {
   if (loaderPromise) return loaderPromise;
 
   const key = resolveKey();
-  const channel = import.meta.env.VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_TRACKING_ID;
+  const channel = import.meta.env.VITE_GOOGLE_MAPS_TRACKING_ID;
   if (!key) return Promise.reject(new Error("missing browser key"));
 
   loaderPromise = new Promise<void>((resolve, reject) => {

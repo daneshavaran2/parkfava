@@ -58,7 +58,7 @@ const dataPath = join(
 );
 if (!existsSync(dataPath)) {
   console.error(
-    `Missing ${dataPath} — re-run the atlas-form province extraction first (see the plan this script came from).`,
+    `Missing ${dataPath} — re-run the atlas-form province extraction first (see the header of this script).`,
   );
   process.exit(1);
 }

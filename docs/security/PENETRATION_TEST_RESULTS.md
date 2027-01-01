@@ -14,8 +14,6 @@
   avoids payloads that change data.
 - Every result below comes from a tool that actually ran; tools that could
   not run are listed as such.
-- The same tests were run on the client export of the source (identical
-  security code), with the same results.
 
 ## Static analysis
 
@@ -169,8 +167,7 @@ folder.
 
 ## Final re-run
 
-On the final code, repository and client export, against a disposable
-database:
+On the final code, against a disposable database:
 
 | Suite | Dev server | Production build |
 |---|---|---|
@@ -188,8 +185,3 @@ database:
 | Docker container (production image) | — | probes 126, strict 204, deep 34, concurrency 20, browser 14, flows 8 |
 | `scripts/test-dos-resilience.py` (container) | — | 28/28 |
 | `scripts/backup-restore-drill.sh` | — | restore verified |
-
-<!-- repo-only -->
-Raw outputs: `security-audit/evidence/r7/` (scanners, `dast/`,
-`before-after/`, `final-repo/`, `final-export/`).
-<!-- /repo-only -->

@@ -2,7 +2,7 @@
  * Self-hosted replacement for Supabase Auth's signUp/signInWithPassword/
  * signOut. Sign-up is email/password; sign-in also accepts a company's
  * national ID as the username (src/lib/auth/login-id.ts). Google OAuth is
- * deliberately out of scope for this phase (per user decision) and can be
+ * deliberately out of scope for this phase and can be
  * layered on later without touching this shape.
  */
 import { createServerFn } from "@tanstack/react-start";
@@ -265,7 +265,7 @@ export const changeMyPassword = createServerFn({ method: "POST" })
     if (!current) throw new Error("Unauthorized: not signed in");
     if (!current.must_change_password) {
       // Without a limit this check is an unthrottled password-guessing oracle
-      // for anyone holding the session (security-audit SEC-034).
+      // for anyone holding the session (docs/Security Report.md, SEC-034).
       await applyLimit(`pwchange:${context.user.id}`, { limit: 5, windowSeconds: 900 });
       const ok =
         data.currentPassword !== undefined &&

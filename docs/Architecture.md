@@ -2,8 +2,7 @@
 
 TanStack Start (React 19) on Nitro, built to `.output/server/index.mjs` and
 run by plain Node in a Docker container on Liara. **Not** a static SPA and not
-Cloudflare Workers, despite the Lovable config defaulting Nitro to
-`cloudflare-module` — `vite.config.ts` pins `node-server`.
+Cloudflare Workers — `vite.config.ts` pins Nitro's `node-server` preset.
 
 That single fact is what makes everything else possible: there is a real
 server process, so secrets and privileged queries have somewhere to live.

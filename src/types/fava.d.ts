@@ -44,7 +44,6 @@ declare global {
     qrMatrix: (text: string) => { size: number; modules: boolean[][] };
     __fava3d?: boolean;
     __robotPointer?: boolean;
-    claude?: { complete: (prompt: string) => Promise<string> };
   }
 
   namespace JSX {

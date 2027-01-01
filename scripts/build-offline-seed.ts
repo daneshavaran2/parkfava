@@ -69,7 +69,7 @@ function sleep(ms: number) {
 
 // A run against the live site reliably hit a stretch of transient
 // connection failures partway through (started failing consistently around
-// item ~200/258, cleared up on a full re-run) — the same "sandbox outbound
+// item ~200/258, cleared up on a full re-run) — the same "transient outbound
 // network blip, not a real error" pattern already seen in this project's
 // other live-fetch scripts. A few retries with backoff absorbs that instead
 // of needing a manual re-run every time.

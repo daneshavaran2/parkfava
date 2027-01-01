@@ -23,6 +23,7 @@ exact failure this vault was written in response to.
 - [[Architecture]] — how a request actually flows, and where the server/client line sits
 - [[Data Model]] — tables, the company workflow, migrations
 - [[Security And Auth]] — sessions, roles, the middleware chain, rate limiting
+- [[Security Report]] — findings, fixes, and how each fix was verified
 - [[AI Assistant]] — grounding, OpenRouter wiring, cost control
 - [[Performance And Scale]] — search indexing, asset streaming, using more than one core
 - [[Operations]] — deploy, migrations, environment, seeding

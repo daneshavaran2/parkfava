@@ -77,10 +77,14 @@ export const revokeAdmin = createServerFn({ method: "POST" })
 
 export const assignCompanyOwner = createServerFn({ method: "POST" })
   .middleware([requireMfaVerified])
-  .validator((i) => z.object({
-    company_id: z.string().min(1).max(120),
-    user_id: z.string().uuid().nullable(),
-  }).parse(i))
+  .validator((i) =>
+    z
+      .object({
+        company_id: z.string().min(1).max(120),
+        user_id: z.string().uuid().nullable(),
+      })
+      .parse(i),
+  )
   .handler(async ({ data, context }) => {
     assertAdmin(context);
     const sql = getDb();

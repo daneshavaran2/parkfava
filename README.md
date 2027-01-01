@@ -43,8 +43,7 @@ system (`src/lib/auth.functions.ts`, `src/lib/auth/*`) with optional SMS
 images, attachments) live on local disk under `UPLOAD_DIR`, served through
 `src/routes/assets.$.ts`. Deployment target is **Liara, as a plain Node.js
 container** (Nitro's `node-server` preset — see [Deployment](#deployment)
-for why this differs from the Cloudflare-flavoured defaults in
-`@lovable.dev/vite-tanstack-config`); edge functions are avoided for
+for why it is not Cloudflare Workers); edge functions are avoided for
 internal logic in favour of `createServerFn`.
 
 > **Migration note:** this project originally ran on Supabase (managed
@@ -149,7 +148,8 @@ Every `test:*` above except `test:unit` needs a dev server on `:8080`; see
 | `WEB_CONCURRENCY`               | server  | Worker processes started by `server/cluster.mjs`. Defaults to the CPU count, capped at 4. Set `1` to run a single process. |
 | `LOG_SINK`                      | server  | Set to `memory` to retain log envelopes in an in-memory ring buffer for `/api/public/debug-echo`. Required by `bun run test:request-id`. Never enable in production. |
 | `CSP_ENFORCE`                   | server  | Send `content-security-policy` instead of the report-only header (`src/lib/csp.ts`). |
-| `VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_BROWSER_KEY` | client | Managed Maps JS key; valid only on `*.lovable.app` / `*.lovableproject.com` |
+| `VITE_GOOGLE_MAPS_BROWSER_KEY`  | client  | Production Maps JS key; restrict it to the production domain in Google Cloud |
+| `VITE_GOOGLE_MAPS_TRACKING_ID`  | client  | Optional Maps usage channel passed to the Maps JS loader             |
 | `VITE_GOOGLE_MAPS_DEV_KEY`      | client  | Optional developer key so Google Maps also renders on `localhost`   |
 | `TRUSTED_PROXY_HOPS`            | server  | Reverse proxies in front of the app that append to `X-Forwarded-For` (default `1`, Liara's router). Rate limits key on the client address the outermost one saw; see `src/lib/rate-limit.server.ts` |
 | `MFA_ENFORCED`                  | server  | Set to `true` to require SMS-OTP on every login (all users). Unset/anything else = off. See `src/lib/auth/middleware.ts` |
@@ -178,7 +178,7 @@ deletion or a rewrite onto `db/connection.ts` (as `seed-dev-data.ts` and
 
 ### Maps in local development
 
-The managed Google key is referrer-restricted to Lovable domains, so on
+The production Google key is referrer-restricted to the production domain, so on
 `localhost` it would return `RefererNotAllowedMapError`. The company map handles
 this in two layers:
 
@@ -303,9 +303,7 @@ graph TB
   D3 --> M1
 ```
 
-Despite the Cloudflare-flavoured naming in `@lovable.dev/vite-tanstack-config`
-(the project's origin), production actually runs as a **plain Node.js
-process** on Liara — see [Deployment](#deployment) for why, and why that
+Production runs as a **plain Node.js process** on Liara — see [Deployment](#deployment) for why, and why that
 default lives in `vite.config.ts` rather than an env var.
 
 ### Route layout
@@ -917,8 +915,7 @@ locally against a seeded dev server.
 ## Deployment
 
 Production runs on **Liara** as a plain Node.js container — **not**
-Cloudflare Workers, despite `@lovable.dev/vite-tanstack-config` defaulting
-Nitro to a `cloudflare-module` build. `vite.config.ts` pins the Nitro preset
+Cloudflare Workers, which is Nitro's `cloudflare-module` build. `vite.config.ts` pins the Nitro preset
 to `node-server` unconditionally (Liara's buildpack doesn't forward env vars
 to the build step, so gating this behind an env var silently fell back to
 the Cloudflare preset in practice — see the comment there). `npm run
@@ -976,8 +973,8 @@ write a new one that alters the previous state.
 > companies, products, images, attachments, about-sections — was pulled
 > from the old Supabase project via its REST API (using the
 > `SUPABASE_URL`/`SUPABASE_PUBLISHABLE_KEY` anon key, since a direct
-> Postgres connection string was never obtainable through Lovable Cloud's
-> UI) and inserted into the new Postgres instance. Every file referenced by
+> Postgres connection string was not available for the old project)
+> and inserted into the new Postgres instance. Every file referenced by
 > those rows was downloaded from the old `park-assets` bucket and written
 > to the production `UPLOAD_DIR` disk from inside a `liara shell` session
 > (plain Node `fetch`/`fs`, no dependencies — the deploy container only
@@ -1201,7 +1198,7 @@ place rather than per route.
 
 1. حداقل ۷ روز production traffic زیر report-only.
 2. صفر critical violation (منظور: هر violation از دامنه خودی یا مبدأهای مجاز در `CSP_POLICY`).
-3. violationهای غیر critical (extension، DevTools) در `.lovable/csp-known-noise.md` مستند شوند.
+3. violationهای غیر critical (extension، DevTools) در `docs/Operations.md` مستند شوند.
 
 **Rollback:** ست کردن `CSP_ENFORCE=0` روی Worker → deploy → بازگشت به report-only (تخمین ۲ دقیقه).
 

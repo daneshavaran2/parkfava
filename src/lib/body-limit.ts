@@ -2,7 +2,7 @@
  * Request body size limits, applied to every request before any handler
  * parses it (src/server.ts). Without them a single request body of any size
  * is read and parsed (`request.json()`, `request.formData()`), so one large
- * request can exhaust a worker's memory (security-audit SEC-035).
+ * request can exhaust a worker's memory (docs/Security Report.md, SEC-035).
  *
  * Multipart covers file uploads, whose own per-type caps (src/lib/storage/
  * mime.ts, up to 100 MB for video) are checked later; this outer limit only

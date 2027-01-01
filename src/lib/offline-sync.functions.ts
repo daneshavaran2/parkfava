@@ -5,8 +5,8 @@
  * running instance is pointed at (the embedded Postgres electron/main.cjs
  * starts — see importOfflineSnapshot's docstring).
  *
- * Deliberately one-way (live site -> local copy) — see the plan this
- * shipped from. Local edits are never pushed back automatically.
+ * Deliberately one-way (live site -> local copy), so the offline copy can
+ * never overwrite live data. Local edits are never pushed back automatically.
  */
 import { createServerFn } from "@tanstack/react-start";
 import { requireMfaVerified } from "./auth/middleware";

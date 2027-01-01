@@ -1,4 +1,4 @@
-"""Regression tests for auth hardening (security-audit/findings.md SEC-004,
+"""Regression tests for auth hardening (docs/Security Report.md: SEC-004,
 SEC-005, SEC-007).
 
 SEC-004: MFA verification must belong to the session that passed the OTP

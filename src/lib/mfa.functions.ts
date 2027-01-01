@@ -21,7 +21,10 @@ type MfaRow = {
   mfa_otp_send_count: number;
 };
 
-async function loadMfaRow(sql: ReturnType<typeof getDb>, userId: string): Promise<MfaRow | undefined> {
+async function loadMfaRow(
+  sql: ReturnType<typeof getDb>,
+  userId: string,
+): Promise<MfaRow | undefined> {
   const [row] = await sql<MfaRow[]>`
     SELECT phone, phone_verified, mfa_token_expires_at, mfa_otp_hash, mfa_otp_expires_at,
            mfa_otp_attempts, mfa_otp_last_sent_at, mfa_otp_send_window_start, mfa_otp_send_count
@@ -60,7 +63,8 @@ export const setPhone = createServerFn({ method: "POST" })
     const [current] = await sql<{ phone_verified: boolean }[]>`
       SELECT phone_verified FROM users WHERE id = ${context.user.id}
     `;
-    if (current?.phone_verified && !context.user.mfaVerified) throw new Error("PHONE_CHANGE_REQUIRES_MFA");
+    if (current?.phone_verified && !context.user.mfaVerified)
+      throw new Error("PHONE_CHANGE_REQUIRES_MFA");
     await sql`UPDATE users SET phone = ${phone}, phone_verified = false WHERE id = ${context.user.id}`;
     return { ok: true };
   });
@@ -73,8 +77,12 @@ export const requestOtp = createServerFn({ method: "POST" })
     if (!row?.phone) throw new Error("PHONE_NOT_SET");
 
     const {
-      OTP_RESEND_COOLDOWN_MS, OTP_TTL_MS, OTP_MAX_SENDS_PER_WINDOW, OTP_SEND_WINDOW_MS,
-      generateOtpCode, hashOtpCode,
+      OTP_RESEND_COOLDOWN_MS,
+      OTP_TTL_MS,
+      OTP_MAX_SENDS_PER_WINDOW,
+      OTP_SEND_WINDOW_MS,
+      generateOtpCode,
+      hashOtpCode,
     } = await import("@/lib/mfa/otp.server");
 
     // Claim the send before talking to the SMS panel, in one conditional
@@ -156,7 +164,8 @@ export const verifyOtp = createServerFn({ method: "POST" })
     if (!row?.mfa_otp_hash || !row.mfa_otp_expires_at) throw new Error("OTP_NOT_REQUESTED");
     if (row.mfa_otp_expires_at.getTime() < Date.now()) throw new Error("OTP_EXPIRED");
 
-    const { OTP_MAX_ATTEMPTS, MFA_TOKEN_TTL_MS, hashOtpCode, generateMfaToken } = await import("@/lib/mfa/otp.server");
+    const { OTP_MAX_ATTEMPTS, MFA_TOKEN_TTL_MS, hashOtpCode, generateMfaToken } =
+      await import("@/lib/mfa/otp.server");
 
     // Atomic check-and-increment: reading mfa_otp_attempts once and only
     // conditionally writing it back (the old shape here) lets concurrent

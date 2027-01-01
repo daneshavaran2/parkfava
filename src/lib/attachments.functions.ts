@@ -21,9 +21,7 @@ const kindSchema = z.enum([
 
 /** Public-facing: only rows marked active — mirrors the old "attachments public read" RLS policy. */
 export const getAttachments = createServerFn({ method: "GET" })
-  .validator((i) =>
-    z.object({ ownerType: ownerTypeSchema, ownerId: z.string().min(1) }).parse(i),
-  )
+  .validator((i) => z.object({ ownerType: ownerTypeSchema, ownerId: z.string().min(1) }).parse(i))
   .handler(async ({ data }) => {
     if (!hasDb()) return [] as CompanyAttachment[];
     const sql = getDb();
@@ -56,9 +54,7 @@ export const getAttachments = createServerFn({ method: "GET" })
 /** Admin-facing: every row for one owner, active or not. */
 export const getAttachmentsAdmin = createServerFn({ method: "GET" })
   .middleware([requireMfaVerified])
-  .validator((i) =>
-    z.object({ ownerType: ownerTypeSchema, ownerId: z.string().min(1) }).parse(i),
-  )
+  .validator((i) => z.object({ ownerType: ownerTypeSchema, ownerId: z.string().min(1) }).parse(i))
   .handler(async ({ data, context }) => {
     assertIsAdmin(context);
     const sql = getDb();

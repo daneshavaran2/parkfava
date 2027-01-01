@@ -4,7 +4,12 @@ import { safeUrlString } from "./safe-url";
 import { getDb, hasDb } from "../../db/connection";
 import { requireAuth, requireMfaVerified } from "./auth/middleware";
 import { parseLatLngValue } from "@/lib/geo";
-import type { ExhibitionCompany, ExhibitionImage, ExhibitionProduct, ExhibitionChangeRequest } from "@/lib/exhibition-api";
+import type {
+  ExhibitionCompany,
+  ExhibitionImage,
+  ExhibitionProduct,
+  ExhibitionChangeRequest,
+} from "@/lib/exhibition-api";
 
 const nullableText = z.string().trim().max(4000).nullable().optional();
 const nullableUrlText = safeUrlString(1000).nullable().optional();
@@ -203,7 +208,8 @@ export const saveOwnedCompany = createServerFn({ method: "POST" })
     `;
     const diffed: Record<string, unknown> = {};
     for (const k of cols) {
-      if (JSON.stringify(patch[k] ?? null) !== JSON.stringify((live as any)?.[k] ?? null)) diffed[k] = patch[k];
+      if (JSON.stringify(patch[k] ?? null) !== JSON.stringify((live as any)?.[k] ?? null))
+        diffed[k] = patch[k];
     }
     if (Object.keys(diffed).length === 0) return { ok: true };
 
@@ -366,11 +372,15 @@ export const upsertExhibitionProduct = createServerFn({ method: "POST" })
 
     // Editing an existing live product — diff against it.
     if (id) {
-      const [live] = await sql<Record<string, unknown>[]>`SELECT * FROM exhibition_products WHERE id = ${id}`;
+      const [live] = await sql<
+        Record<string, unknown>[]
+      >`SELECT * FROM exhibition_products WHERE id = ${id}`;
       if (!live) throw new Error("NOT_FOUND");
       const diffed: Record<string, unknown> = {};
       for (const k of Object.keys(payload)) {
-        if (JSON.stringify((payload as any)[k] ?? null) !== JSON.stringify((live as any)[k] ?? null)) {
+        if (
+          JSON.stringify((payload as any)[k] ?? null) !== JSON.stringify((live as any)[k] ?? null)
+        ) {
           diffed[k] = (payload as any)[k];
         }
       }
@@ -437,7 +447,9 @@ export const deleteExhibitionCompanyAdmin = createServerFn({ method: "POST" })
 
 export const reorderExhibitionCompaniesAdmin = createServerFn({ method: "POST" })
   .middleware([requireMfaVerified])
-  .validator((i) => z.object({ ids: z.array(z.string().trim().min(1).max(120)).max(2000) }).parse(i))
+  .validator((i) =>
+    z.object({ ids: z.array(z.string().trim().min(1).max(120)).max(2000) }).parse(i),
+  )
   .handler(async ({ data, context }) => {
     assertIsAdmin(context);
     const sql = getDb();
@@ -536,18 +548,21 @@ export const approveChangeRequestAdmin = createServerFn({ method: "POST" })
             // fixed by the upsertExhibitionProduct-side check now, but this
             // is the layer that would still catch a mismatched/stale row
             // some other way (e.g. one filed before that fix existed).
-            const [updated] = await tx`UPDATE exhibition_products SET ${tx(payload as any, ...cols)} WHERE id = ${cr.entity_id} AND company_id = ${cr.company_id} RETURNING id`;
+            const [updated] =
+              await tx`UPDATE exhibition_products SET ${tx(payload as any, ...cols)} WHERE id = ${cr.entity_id} AND company_id = ${cr.company_id} RETURNING id`;
             if (!updated) notFoundTarget = true;
           }
         } else {
-          const [deleted] = await tx`DELETE FROM exhibition_products WHERE id = ${cr.entity_id} AND company_id = ${cr.company_id} RETURNING id`;
+          const [deleted] =
+            await tx`DELETE FROM exhibition_products WHERE id = ${cr.entity_id} AND company_id = ${cr.company_id} RETURNING id`;
           if (!deleted) notFoundTarget = true;
         }
       } else {
         if (cr.action === "create") {
           await tx`INSERT INTO exhibition_images ${tx({ ...payload, company_id: cr.company_id } as any, "company_id", ...cols)}`;
         } else {
-          const [deleted] = await tx`DELETE FROM exhibition_images WHERE id = ${cr.entity_id} AND company_id = ${cr.company_id} RETURNING id`;
+          const [deleted] =
+            await tx`DELETE FROM exhibition_images WHERE id = ${cr.entity_id} AND company_id = ${cr.company_id} RETURNING id`;
           if (!deleted) notFoundTarget = true;
         }
       }
@@ -603,7 +618,8 @@ export const updateExhibitionImage = createServerFn({ method: "POST" })
     await assertCanEditCompany(sql, context, img.company_id);
     const patch = { caption: data.caption, caption_en: data.caption_en };
     const cols = Object.keys(patch).filter((key) => patch[key as keyof typeof patch] !== undefined);
-    if (cols.length) await sql`UPDATE exhibition_images SET ${sql(patch as any, ...cols)} WHERE id = ${data.id}`;
+    if (cols.length)
+      await sql`UPDATE exhibition_images SET ${sql(patch as any, ...cols)} WHERE id = ${data.id}`;
     return { ok: true };
   });
 
@@ -690,7 +706,12 @@ export const getPublicExhibitionProducts = createServerFn({ method: "GET" })
 export const getExhibitionCompanyDetail = createServerFn({ method: "GET" })
   .validator((i) => z.object({ id: z.string().trim().min(1).max(120) }).parse(i))
   .handler(async ({ data }) => {
-    if (!hasDb()) return { company: null, images: [] as ExhibitionImage[], products: [] as ExhibitionProduct[] };
+    if (!hasDb())
+      return {
+        company: null,
+        images: [] as ExhibitionImage[],
+        products: [] as ExhibitionProduct[],
+      };
     const sql = getDb();
     const [company] = await sql<
       ExhibitionCompany[]

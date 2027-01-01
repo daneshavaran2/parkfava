@@ -206,10 +206,4 @@ that exercises it (see [SECURITY_TEST_COVERAGE.md](SECURITY_TEST_COVERAGE.md)).
    against it; a backup and restore drill.
 7. Each confirmed issue: reproduced on the unfixed code, fixed, regression
    test added, all suites re-run.
-8. Final re-run of every scanner and suite on the final code, for both the
-   repository and the client export.
-
-<!-- repo-only -->
-Raw outputs of this round are in `security-audit/evidence/r7/`; earlier
-rounds are in `security-audit/evidence/`.
-<!-- /repo-only -->
+8. Final re-run of every scanner and suite on the final code.

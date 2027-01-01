@@ -1,44 +1,92 @@
-// @lovable.dev/vite-tanstack-config already includes the following — do NOT add them manually
-// or the app will break with duplicate plugins:
-//   - tanstackStart, viteReact, tailwindcss, tsConfigPaths, nitro (build-only using cloudflare as a default target),
-//     componentTagger (dev-only), VITE_* env injection, @ path alias, React/TanStack dedupe,
-//     error logger plugins, and sandbox detection (port/host/strictPort).
-// You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
-import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { defineConfig, loadEnv, type PluginOption, type UserConfig } from "vite";
+import tailwindcss from "@tailwindcss/vite";
+import tsConfigPaths from "vite-tsconfig-paths";
+import viteReact from "@vitejs/plugin-react";
+import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 
-// The current deploy target (Liara) runs the app as a plain Node process, and
-// its buildpack does not forward app environment variables into the build
-// step (only into the runtime start step) — so gating the preset behind an
-// env var silently falls back to the `cloudflare-module` default and ships a
-// Workers-format build that never opens a port under plain Node. Default to
-// `node-server` unconditionally; pass NITRO_PRESET=cloudflare-module
-// explicitly (see `build:cloudflare`) when actually deploying to Cloudflare.
+// The deploy target (Liara) runs the app as a plain Node process, and its
+// buildpack does not forward app environment variables into the build step
+// (only into the runtime start step), so the preset cannot be chosen by an env
+// var at deploy time. Default to `node-server`; pass
+// NITRO_PRESET=cloudflare-module explicitly (see `build:cloudflare`) when
+// deploying to Cloudflare instead.
 const nitroPreset = process.env.NITRO_PRESET || "node-server";
 
-export default defineConfig({
-  // Local dev server listens on this machine only; pass `--host` to expose it
-  // on a trusted network (it serves project files). Lovable's own sandbox
-  // still binds to every interface, which it needs.
-  vite: { server: { host: "localhost" } },
-  tanstackStart: {
-    // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
-    // nitro/vite builds from this
-    server: { entry: "server" },
-  },
-  // Nitro never compresses build output unless told to — without this, prod
-  // serves the JS/CSS bundles uncompressed (confirmed via curl against
-  // favapark.liara.run: no Content-Encoding despite a Vary: Accept-Encoding
-  // header). gzip+brotli sidecars are written at build time and served
-  // automatically by Nitro's static handler when the client accepts them.
-  //
-  // `compressPublicAssets` isn't in this wrapper's declared `nitro` type —
-  // its .d.ts only types preset/output/cloudflare "on purpose" (its own
-  // comment) — but the wrapper spreads this whole object straight through
-  // to nitro/vite's real nitro() call at runtime with no filtering
-  // (verified by reading node_modules/@lovable.dev/vite-tanstack-config/dist/index.js),
-  // and compressPublicAssets is a real, documented Nitro option
-  // (node_modules/nitro/dist/types/index.d.mts). Cast past the narrow type
-  // rather than lose the setting.
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- see comment above, the wrapper's type is narrower than what it actually forwards
-  nitro: { preset: nitroPreset, compressPublicAssets: { gzip: true, brotli: true } } as any,
+export default defineConfig(async ({ command, mode }): Promise<UserConfig> => {
+  const plugins: PluginOption[] = [
+    tailwindcss(),
+    tsConfigPaths({ projects: ["./tsconfig.json"] }),
+    tanstackStart({
+      // Server-only modules must never end up in the client bundle.
+      importProtection: {
+        behavior: "error",
+        client: { files: ["**/server/**"], specifiers: ["server-only"] },
+      },
+      // src/server.ts wraps the framework's server entry (SSR error page,
+      // standard headers, request limits).
+      server: { entry: "server" },
+    }),
+  ];
+
+  if (command === "build") {
+    const { nitro } = await import("nitro/vite");
+    // Nitro does not compress build output unless asked to; gzip and brotli
+    // sidecars are written at build time and served automatically to
+    // clients that accept them.
+    plugins.push(
+      nitro({ preset: nitroPreset, compressPublicAssets: { gzip: true, brotli: true } }),
+    );
+  }
+
+  plugins.push(viteReact());
+
+  // VITE_* variables are inlined into both the client and the server bundles.
+  const define: Record<string, string> = {};
+  for (const [key, value] of Object.entries(loadEnv(mode, process.cwd(), "VITE_"))) {
+    define[`import.meta.env.${key}`] = JSON.stringify(value);
+  }
+
+  const isDevBuild = command === "build" && mode === "development";
+
+  return {
+    define,
+    ...(isDevBuild
+      ? {
+          environments: {
+            client: { define: { "process.env.NODE_ENV": JSON.stringify("development") } },
+          },
+          // Keep function/class names readable in development builds. Vite 8's
+          // types no longer list this option; it is passed through unchanged.
+          esbuild: { keepNames: true } as UserConfig["esbuild"],
+        }
+      : {}),
+    css: { transformer: "lightningcss" },
+    resolve: {
+      alias: { "@": `${process.cwd()}/src` },
+      dedupe: [
+        "react",
+        "react-dom",
+        "react/jsx-runtime",
+        "react/jsx-dev-runtime",
+        "@tanstack/react-query",
+        "@tanstack/query-core",
+      ],
+    },
+    optimizeDeps: {
+      include: [
+        "react",
+        "react-dom",
+        "react-dom/client",
+        "react/jsx-runtime",
+        "react/jsx-dev-runtime",
+      ],
+    },
+    // Dev server listens on localhost only; pass `--host` to expose it on the
+    // network (it serves project files, so only on a trusted network).
+    server: {
+      port: 8080,
+      watch: { awaitWriteFinish: { stabilityThreshold: 1000, pollInterval: 100 } },
+    },
+    plugins,
+  };
 });

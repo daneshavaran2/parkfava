@@ -10,7 +10,6 @@ import {
 import { useEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Nav, Footer } from "../components/fava/views";
 import { Assistant } from "../components/fava/Assistant";
 import { KioskIdleGuard } from "../components/fava/KioskIdleGuard";
@@ -39,7 +38,6 @@ function ErrorComponent({ error, reset }: { error: unknown; reset: () => void })
   console.error(error);
   const router = useRouter();
   const { t } = useTranslation();
-  useEffect(() => { reportLovableError(error, { boundary: "tanstack_root_error_component" }); }, [error]);
   return (
     <div className="view"><div className="shell">
       <div className="empty" style={{ marginTop: 80 }}>
@@ -68,8 +66,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:card", content: "summary" },
       { name: "twitter:title", content: tHead("meta.site_title") },
       { name: "twitter:description", content: tHead("meta.site_desc") },
-      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/eec1e678-a18d-40d2-9c4f-c675e090b12b" },
-      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/eec1e678-a18d-40d2-9c4f-c675e090b12b" },
+      { property: "og:image", content: "https://favapark.liara.run/og-image.png" },
+      { name: "twitter:image", content: "https://favapark.liara.run/og-image.png" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },

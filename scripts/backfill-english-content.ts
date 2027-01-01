@@ -40,7 +40,7 @@
  * intentionally overwrites (it exists to correct wrong values), which is
  * exactly why it's review-then-apply rather than write-on-sight.
  *
- * Requires DATABASE_URL and either LOVABLE_API_KEY or an OpenRouter key
+ * Requires DATABASE_URL and either OPENAI_API_KEY or an OpenRouter key
  * (OPENROUTER_API_KEY env, or one configured in the admin panel) — neither
  * is available in a plain dev shell; run this wherever the deploy's real
  * credentials live.
@@ -52,9 +52,8 @@ import { fileURLToPath } from "node:url";
 import postgres from "postgres";
 import { askOpenRouter } from "../src/lib/assistant-ai.server";
 
-// Calls OpenAI directly when OPENAI_API_KEY is set, bypassing askOpenRouter's
-// OpenRouter/Lovable Gateway providers entirely — for a plain OpenAI key,
-// which neither of those accepts. Same chat-completions shape, so this is a
+// Calls OpenAI directly when OPENAI_API_KEY is set, without the admin-panel
+// lookup askOpenRouter does first. Same chat-completions shape, so this is a
 // thin wrapper, not a fork of the request logic.
 async function askOpenAiDirect(
   systemPrompt: string,
