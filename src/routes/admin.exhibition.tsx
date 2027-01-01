@@ -31,6 +31,7 @@ import {
 import { signOutFn } from "@/lib/auth.functions";
 import { AttachmentsManager } from "@/components/admin/AttachmentsManager";
 import { ZipImporter } from "@/components/admin/ZipImporter";
+import { ExcelImporter } from "@/components/admin/ExcelImporter";
 import { fetchAttachmentsAdmin, uploadAttachment, deleteAttachment, type CompanyAttachment } from "@/lib/attachments-api";
 import { fetchParks } from "@/lib/parks-api";
 import { parseLatLng } from "@/lib/geo";
@@ -175,6 +176,8 @@ function AdminExhibitionPage() {
             <button className="btn btn-ghost" onClick={async () => { await signOutFn(); navigate({ to: "/auth", search: { next: "" } }); }}>{t("common.logout")}</button>
           </div>
         </div>
+
+        <ExcelImporter />
 
         <div style={{ display: "grid", gridTemplateColumns: "300px 1fr", gap: 16 }}>
           <aside className="panel" style={{ padding: 10, maxHeight: "calc(100vh - 180px)", overflowY: "auto" }}>
