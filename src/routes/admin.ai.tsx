@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/lib/use-auth";
-import { getAdminAiSettings, saveAdminAiSettings } from "@/lib/admin-ai.functions";
+import { getAdminAiSettings, saveAdminAiSettings, testAdminAiSettings } from "@/lib/admin-ai.functions";
 
 export const Route = createFileRoute("/admin/ai")({
   head: () => ({ meta: [{ title: "AI Assistant Settings" }] }),
@@ -28,6 +28,7 @@ function AdminAiPage() {
   const queryClient = useQueryClient();
   const getSettings = useServerFn(getAdminAiSettings);
   const saveSettings = useServerFn(saveAdminAiSettings);
+  const testSettings = useServerFn(testAdminAiSettings);
   const { data, isLoading } = useQuery({
     queryKey: ["admin-ai-settings"],
     queryFn: () => getSettings(),
@@ -58,6 +59,19 @@ function AdminAiPage() {
       setMessage(t("adminAi.saved"));
     } catch {
       setMessage(t("adminAi.save_failed"));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function test() {
+    setBusy(true);
+    setMessage(t("adminAi.testing"));
+    try {
+      const { result } = await testSettings();
+      setMessage(t(`adminAi.test_${result}`));
+    } catch {
+      setMessage(t("adminAi.test_failed"));
     } finally {
       setBusy(false);
     }
@@ -114,12 +128,15 @@ function AdminAiPage() {
             <button className="btn btn-primary" disabled={busy || !model.trim()} onClick={() => save(false)}>
               {busy ? t("adminAi.saving") : t("adminAi.save")}
             </button>
+            <button className="btn btn-ghost" disabled={busy || !data?.configured} onClick={test}>
+              {t("adminAi.test")}
+            </button>
             {data?.databaseConfigured && (
               <button className="btn btn-ghost" disabled={busy} onClick={() => save(true)} style={{ color: "#d45" }}>
                 {t("adminAi.clear_key")}
               </button>
             )}
-            {message && <span style={{ fontSize: 13, color: "var(--ink-soft)" }}>{message}</span>}
+            {message && <span role="status" style={{ fontSize: 13, color: "var(--ink-soft)" }}>{message}</span>}
           </div>
         </div>
       </div>

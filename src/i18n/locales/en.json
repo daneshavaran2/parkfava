@@ -638,6 +638,18 @@
     "coming_soon": "Coming soon."
   },
   "adminAi": {
+    "test": "Test connection",
+    "testing": "Testing the saved settings…",
+    "test_ok": "Connected. The assistant is answering.",
+    "test_not_configured": "No saved key is in use. Enter a key, turn the option on and save.",
+    "test_key_unreadable": "The saved key cannot be read. Enter it again and save.",
+    "test_bad_key": "The API key is invalid or revoked. Create a new one.",
+    "test_no_credit": "The OpenRouter account is out of credit.",
+    "test_blocked": "The service blocked this request. The model or the server's location may not be allowed.",
+    "test_bad_model": "The service did not accept this model. Check its name.",
+    "test_rate_limited": "Too many requests. Try again shortly.",
+    "test_unreachable": "The site's server cannot reach the AI service.",
+    "test_failed": "The test failed. Check the server log.",
     "title": "AI assistant settings",
     "lead": "Configure the OpenRouter API key and model used by the public smart assistant.",
     "back": "Back to exhibition admin",

@@ -20,6 +20,10 @@ const AI_TIMEOUT_MS = 45_000;
 
 const OPENAI_DEFAULT_MODEL = "gpt-4o-mini";
 
+// Any OpenAI-compatible service can stand in for OpenRouter when the host
+// cannot reach it (set to that service's base URL, without /chat/completions).
+const OPENROUTER_DEFAULT_BASE_URL = "https://openrouter.ai/api/v1";
+
 function buildMessages(systemPrompt: string, history: ChatTurn[], question: string) {
   return [
     { role: "system", content: systemPrompt },
@@ -73,7 +77,8 @@ async function askOpenRouterWith(
   question: string,
   maxTokens: number,
 ): Promise<string> {
-  const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+  const baseUrl = (process.env.OPENROUTER_BASE_URL || OPENROUTER_DEFAULT_BASE_URL).replace(/\/+$/, "");
+  const res = await fetch(`${baseUrl}/chat/completions`, {
     signal: AbortSignal.timeout(AI_TIMEOUT_MS),
     method: "POST",
     headers: {
@@ -92,7 +97,11 @@ async function askOpenRouterWith(
       max_tokens: maxTokens,
     }),
   });
-  if (!res.ok) throw new Error(`OpenRouter request failed: ${res.status}`);
+  if (!res.ok) {
+    const body = await res.text().catch(() => "");
+    console.error(`[assistant] OpenRouter ${res.status}: ${body.slice(0, 500)}`);
+    throw new Error(`OpenRouter request failed: ${res.status}`);
+  }
   return pickContent(await res.json());
 }
 
